@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatchyOut — Friendship Compatibility Test</title>
+    <meta
+      name="description"
+      content="Tes seberapa kompak kamu dan sahabatmu! Quiz real-time kompatibilitas pertemanan yang seru & estetik."
+    />
+    <meta
+      property="og:title"
+      content="MatchyOut — Friendship Compatibility Test"
+    />
+    <meta
+      property="og:description"
+      content="Tes seberapa kompak kamu dan sahabatmu! Quiz kompatibilitas pertemanan."
+    />
+    <meta name="theme-color" content="#0A0A14" />
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- SVG Gradient defs for score ring (inline) -->
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7C3AED" />
+          <stop offset="50%" stop-color="#3B82F6" />
+          <stop offset="100%" stop-color="#06B6D4" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </head>
+  <body>
+    <!-- ── FLOATING BACKGROUND EMOJIS ── -->
+    <div class="floating-emojis" id="floatingEmojis" aria-hidden="true"></div>
+
+    <!-- ── CONFETTI CONTAINER ── -->
+    <div
+      class="confetti-container"
+      id="confettiContainer"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ── TOAST CONTAINER ── -->
+    <div
+      class="toast-container"
+      id="toastContainer"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- ================================================================
+     MAIN APP
+     ================================================================ -->
+    <div id="app">
+      <!-- ══════════════════════════════════════
+       SCREEN 1: LANDING
+       ══════════════════════════════════════ -->
+      <section id="screen-landing" class="screen" role="main">
+        <div
+          class="flex flex-col items-center text-center gap-xl"
+          style="max-width: 540px; padding-top: var(--space-2xl)"
+        >
+          <!-- Logo -->
+          <div>
+            <div class="landing-logo">
+              <span class="logo-icon">🎯</span>
+              <h1
+                style="
+                  font-family: &quot;Outfit&quot;, sans-serif;
+                  font-size: 1.6rem;
+                  font-weight: 900;
+                  background: var(--grad-primary);
+                  -webkit-background-clip: text;
+                  -webkit-text-fill-color: transparent;
+                  background-clip: text;
+                "
+              >
+                MatchyOut
+              </h1>
+            </div>
+            <div class="landing-tagline">
+              <span>✨</span>
+              <span>Friendship Compatibility Test</span>
+            </div>
+            <p
+              class="display-title mb-md"
+              style="font-size: clamp(2rem, 6vw, 3rem)"
+            >
+              Seberapa kompak kamu & sahabatmu?
+            </p>
+            <p class="subtitle">
+              Jawab pertanyaan yang sama, lihat seberapa mirip. Real-time, seru,
+              dan hasilnya bisa di-share!
+            </p>
+          </div>
+
+          <!-- Mode Selection -->
+          <div class="w-full">
+            <p class="label-text mb-md">Pilih mode</p>
+            <div class="mode-cards">
+              <button
+                class="mode-card"
+                data-mode="preference"
+                id="modePreference"
+                aria-label="Mode Preferensi"
+              >
+                <div class="mode-emoji">🎯</div>
+                <div class="mode-name">Preferensi</div>
+                <div class="mode-desc">Seberapa mirip pilihan kalian?</div>
+              </button>
+              <button
+                class="mode-card"
+                data-mode="knowledge"
+                id="modeKnowledge"
+                aria-label="Mode Saling Kenal"
+              >
+                <div class="mode-emoji">🧠</div>
+                <div class="mode-name">Saling Kenal</div>
+                <div class="mode-desc">Seberapa kamu kenal temanmu?</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-col gap-md w-full">
+            <button
+              class="btn btn-primary btn-lg btn-full"
+              id="btnStartLanding"
+            >
+              🚀 Mulai Sekarang
+            </button>
+            <div class="divider">atau</div>
+            <button class="btn btn-secondary btn-full" id="btnJoinLanding">
+              🔗 Gabung dengan Room Code
+            </button>
+          </div>
+
+          <!-- Features -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: var(--space-md);
+              width: 100%;
+              margin-top: var(--space-md);
+            "
+          >
+            <div
+              class="card card-sm text-center"
+              style="padding: var(--space-md)"
+            >
+              <div style="font-size: 1.5rem; margin-bottom: 6px">⚡</div>
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: var(--text-secondary);
+                  font-weight: 600;
+                "
+              >
+                Tanpa registrasi
+              </div>
+            </div>
+            <div
+              class="card card-sm text-center"
+              style="padding: var(--space-md)"
+            >
+              <div style="font-size: 1.5rem; margin-bottom: 6px">🎭</div>
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: var(--text-secondary);
+                  font-weight: 600;
+                "
+              >
+                5 archetype unik
+              </div>
+            </div>
+            <div
+              class="card card-sm text-center"
+              style="padding: var(--space-md)"
+            >
+              <div style="font-size: 1.5rem; margin-bottom: 6px">📲</div>
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: var(--text-secondary);
+                  font-weight: 600;
+                "
+              >
+                Siap di-share
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+       SCREEN 2: SETUP (Player 1)
+       ══════════════════════════════════════ -->
+      <section id="screen-setup" class="screen" aria-label="Buat Sesi">
+        <div class="flex flex-col gap-xl" style="width: 100%; max-width: 480px">
+          <div class="flex items-center gap-md">
+            <button
+              class="btn btn-ghost btn-sm"
+              id="btnSetupBack"
+              aria-label="Kembali"
+            >
+              ← Kembali
+            </button>
+            <div class="player-indicator">
+              <div class="player-dot"></div>
+              <span>Membuat Sesi</span>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="section-title mb-sm">Hei, siapa kamu?</h2>
+            <p class="subtitle">
+              Teman kamu akan melihat nama ini di layar mereka.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="flex flex-col gap-lg">
+              <!-- Name Input -->
+              <div class="input-group">
+                <label class="input-label" for="inputPlayerName"
+                  >👤 Nama Panggilanmu</label
+                >
+                <input
+                  type="text"
+                  id="inputPlayerName"
+                  class="input"
+                  placeholder="mis: Nabila, Kak Rara, Dino..."
+                  maxlength="30"
+                  autocomplete="nickname"
+                  autocapitalize="words"
+                />
+              </div>
+
+              <!-- Question Count -->
+              <div class="input-group">
+                <label class="input-label">🎲 Jumlah Pertanyaan</label>
+                <div class="count-selector">
+                  <button class="count-btn" data-count="5" id="count5">
+                    5
+                  </button>
+                  <button class="count-btn active" data-count="10" id="count10">
+                    10
+                  </button>
+                  <button class="count-btn" data-count="15" id="count15">
+                    15
+                  </button>
+                </div>
+                <p
+                  style="
+                    font-size: 0.75rem;
+                    color: var(--text-muted);
+                    text-align: center;
+                  "
+                >
+                  ~<span id="estTime">3–4</span> menit
+                </p>
+              </div>
+
+              <!-- Mode info -->
+              <div
+                id="modeInfoBox"
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  padding: 12px 16px;
+                  background: rgba(139, 92, 246, 0.08);
+                  border-radius: 12px;
+                  border: 1px solid rgba(139, 92, 246, 0.2);
+                "
+              >
+                <span id="modeInfoEmoji" style="font-size: 1.5rem">🎯</span>
+                <div>
+                  <div
+                    style="
+                      font-size: 0.8rem;
+                      font-weight: 700;
+                      color: var(--accent-purple);
+                    "
+                    id="modeInfoTitle"
+                  >
+                    Mode Preferensi
+                  </div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted)">
+                    Jawab pertanyaan yang sama, lihat seberapa mirip kalian
+                  </div>
+                </div>
+              </div>
+
+              <button
+                class="btn btn-primary btn-lg btn-full"
+                id="btnCreateSession"
+              >
+                ✨ Buat Room & Undang Teman
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+       SCREEN 3: WAITING ROOM
+       ══════════════════════════════════════ -->
+      <section
+        id="screen-waiting-room"
+        class="screen"
+        aria-label="Menunggu Teman"
+      >
+        <div
+          class="flex flex-col items-center gap-xl text-center"
+          style="width: 100%; max-width: 480px"
+        >
+          <div>
+            <h2 class="section-title mb-sm">🎉 Room siap!</h2>
+            <p class="subtitle">Bagikan kode ini ke temanmu ya</p>
+          </div>
+
+          <!-- Room Code -->
+          <div
+            class="room-code-display w-full"
+            id="btnCopyCode"
+            role="button"
+            aria-label="Klik untuk copy room code"
+            tabindex="0"
+          >
+            <div class="label-text mb-sm">Room Code</div>
+            <div class="room-code-text" id="displayRoomCode">FR4END</div>
+            <div class="room-code-hint">Klik untuk menyalin 📋</div>
+          </div>
+
+          <!-- Share buttons -->
+          <div class="flex gap-sm w-full">
+            <button class="btn btn-secondary" style="flex: 1" id="btnCopyLink">
+              🔗 Copy Link
+            </button>
+            <button
+              class="btn btn-primary"
+              style="flex: 1"
+              id="btnShareWhatsApp"
+            >
+              💬 WhatsApp
+            </button>
+          </div>
+
+          <!-- Players status -->
+          <div class="card w-full">
+            <div class="label-text mb-md">Status Pemain</div>
+            <div class="flex flex-col gap-md">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  padding: 12px;
+                  background: var(--color-surface);
+                  border-radius: 12px;
+                "
+              >
+                <span style="font-size: 1.2rem">👤</span>
+                <div style="flex: 1; text-align: left">
+                  <div
+                    style="font-weight: 600; font-size: 0.9rem"
+                    id="waitingPlayer1Name"
+                  >
+                    Kamu
+                  </div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted)">
+                    Pemain 1 (Kamu)
+                  </div>
+                </div>
+                <span style="color: var(--color-match)">✅ Connected</span>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  padding: 12px;
+                  background: var(--color-surface);
+                  border-radius: 12px;
+                  opacity: 0.6;
+                "
+                id="player2StatusCard"
+              >
+                <span style="font-size: 1.2rem">👥</span>
+                <div style="flex: 1; text-align: left">
+                  <div
+                    style="font-weight: 600; font-size: 0.9rem"
+                    id="waitingPlayer2Name"
+                  >
+                    Menunggu...
+                  </div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted)">
+                    Pemain 2
+                  </div>
+                </div>
+                <span id="waitingPlayer2Status">⏳</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Waiting status -->
+          <div>
+            <div class="waiting-animation">
+              <div class="waiting-dot"></div>
+              <div class="waiting-dot"></div>
+              <div class="waiting-dot"></div>
+            </div>
+            <p class="subtitle" id="waitingStatus">
+              Menunggu temanmu bergabung...
+            </p>
+          </div>
+
+          <!-- Start button (hidden until partner joins) -->
+          <button
+            class="btn btn-primary btn-lg btn-full hidden"
+            id="btnStartGame"
+          >
+            🚀 Mulai Game!
+          </button>
+
+          <button class="btn btn-ghost btn-sm" id="btnCancelRoom">
+            Batalkan room
+          </button>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+       SCREEN 4: JOIN (Player 2)
+       ══════════════════════════════════════ -->
+      <section id="screen-join" class="screen" aria-label="Bergabung Sesi">
+        <div class="flex flex-col gap-xl" style="width: 100%; max-width: 480px">
+          <div class="flex items-center gap-md">
+            <button class="btn btn-ghost btn-sm" id="btnJoinBack">
+              ← Kembali
+            </button>
+            <div class="player-indicator">
+              <div
+                class="player-dot"
+                style="
+                  background: var(--accent-blue);
+                  box-shadow: 0 0 6px var(--accent-blue);
+                "
+              ></div>
+              <span>Bergabung</span>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="section-title mb-sm">Temanmu mengundang kamu! 🎉</h2>
+            <p class="subtitle">
+              Masukkan room code dari temanmu dan nama panggilanmu.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="flex flex-col gap-lg">
+              <div class="input-group">
+                <label class="input-label" for="inputRoomCode"
+                  >🔑 Room Code</label
+                >
+                <input
+                  type="text"
+                  id="inputRoomCode"
+                  class="input input-large"
+                  placeholder="XXXXXX"
+                  maxlength="6"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="inputJoinName"
+                  >👤 Nama Panggilanmu</label
+                >
+                <input
+                  type="text"
+                  id="inputJoinName"
+                  class="input"
+                  placeholder="mis: Rizky, Mas Bro, Nisa..."
+                  maxlength="30"
+                  autocomplete="nickname"
+                  autocapitalize="words"
+                />
+              </div>
+
+              <button
+                class="btn btn-primary btn-lg btn-full"
+                id="btnJoinSession"
+              >
+                🚀 Gabung Sekarang!
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+       SCREEN 5: QUESTIONS
+       ══════════════════════════════════════ -->
+      <section
+        id="screen-questions"
+        class="screen"
+        style="padding-top: var(--space-lg)"
+        aria-label="Pertanyaan"
+      >
+        <div
+          class="flex flex-col items-center gap-lg"
+          style="width: 100%; max-width: 600px"
+        >
+          <!-- Header -->
+          <div class="w-full flex items-center justify-between">
+            <div class="player-indicator">
+              <div class="player-dot"></div>
+              <span id="questionPlayerName">Kamu</span>
+            </div>
+            <div
+              style="
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                font-weight: 600;
+              "
+              id="questionModeLabel"
+            >
+              ✨ Mode Preferensi
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div class="progress-container">
+            <div class="progress-label">
+              <span
+                style="
+                  font-size: 0.85rem;
+                  font-weight: 600;
+                  color: var(--text-secondary);
+                "
+                id="progressLabel"
+                >Pertanyaan 1 dari 10</span
+              >
+              <span
+                style="
+                  font-size: 0.85rem;
+                  font-weight: 700;
+                  color: var(--accent-purple);
+                "
+                id="progressPct"
+                >0%</span
+              >
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                id="progressFill"
+                style="width: 0%"
+              ></div>
+            </div>
+
+            <!-- Partner progress -->
+            <div class="partner-progress" style="margin-top: 8px">
+              <div class="partner-avatar">👥</div>
+              <div class="partner-progress-track">
+                <div
+                  class="partner-progress-fill"
+                  id="partnerProgressFill"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <span
+                style="
+                  font-size: 0.72rem;
+                  color: var(--text-muted);
+                  white-space: nowrap;
+                "
+                id="partnerProgressText"
+                >Teman: 0/10</span
+              >
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="question-card" id="questionCard">
+            <div class="question-number" id="qNumber">Pertanyaan 1</div>
+            <div class="question-category" id="qCategory">🍜 Makanan</div>
+            <p class="question-text" id="qText">
+              Pertanyaan akan muncul di sini...
+            </p>
+            <div class="answer-options" id="answerOptions">
+              <!-- Options injected by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+       SCREEN 6: WAITING FOR PARTNER
+       ══════════════════════════════════════ -->
+      <section
+        id="screen-waiting-partner"
+        class="screen"
+        aria-label="Menunggu Teman Selesai"
+      >
+        <div
+          class="flex flex-col items-center gap-xl text-center"
+          style="max-width: 440px"
+        >
+          <div class="pulse-ring">🤔</div>
+
+          <div>
+            <h2 class="section-title mb-sm">Kamu sudah selesai! 🎉</h2>
+            <p class="subtitle">
+              Menunggu <strong id="waitingPartnerName">temanmu</strong> menjawab
+              semua pertanyaan...
+            </p>
+          </div>
+
+          <!-- Your status -->
+          <div class="card w-full">
+            <div class="flex flex-col gap-md">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="font-size: 1.5rem">✅</span>
+                <div style="flex: 1; text-align: left">
+                  <div style="font-weight: 600" id="myNameDone">Kamu</div>
+                  <div style="font-size: 0.8rem; color: var(--color-match)">
+                    Selesai menjawab!
+                  </div>
+                </div>
+              </div>
+              <div style="height: 1px; background: var(--color-border)"></div>
+              <div style="text-align: left">
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--text-muted);
+                    margin-bottom: 8px;
+                  "
+                  id="partnerWaitingText"
+                >
+                  Menunggu teman menjawab...
+                </div>
+                <div class="progress-track">
+                  <div
+                    class="progress-fill"
+                    id="partnerWaitingBar"
+                    style="
+                      width: 0%;
+                      background: linear-gradient(90deg, #f59e0b, #ef4444);
+                    "
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="waiting-animation">
+            <div class="waiting-dot"></div>
+            <div class="waiting-dot"></div>
+            <div class="waiting-dot"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+       SCREEN 7: REVEAL
+       ══════════════════════════════════════ -->
+      <section
+        id="screen-reveal"
+        class="screen"
+        style="padding-top: var(--space-lg)"
+        aria-label="Reveal Hasil"
+      >
+        <div
+          class="flex flex-col items-center gap-xl"
+          style="width: 100%; max-width: 600px"
+        >
+          <!-- Score counter -->
+          <div class="text-center">
+            <div class="label-text mb-sm">Tingkat Kecocokan</div>
+            <div class="score-counter" id="revealScore">0%</div>
+            <div
+              style="font-size: 0.9rem; font-weight: 700; margin-top: 8px"
+              id="revealArchetypeLabel"
+              style="color: var(--accent-purple)"
+            ></div>
+          </div>
+
+          <!-- Reveal list -->
+          <div class="breakdown-grid w-full" id="revealList">
+            <!-- Items injected by JS -->
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-md w-full" style="margin-top: var(--space-md)">
+            <button class="btn btn-ghost btn-sm" id="btnSkipReveal">
+              Skip ⏩
+            </button>
+            <button
+              class="btn btn-primary btn-lg hidden"
+              id="btnSeeFullResult"
+              style="flex: 1"
+            >
+              🎉 Lihat Hasil Lengkap
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+       SCREEN 8: RESULT
+       ══════════════════════════════════════ -->
+      <section
+        id="screen-result"
+        class="screen"
+        style="padding-top: var(--space-lg); padding-bottom: var(--space-3xl)"
+        aria-label="Hasil"
+      >
+        <div
+          class="flex flex-col items-center gap-xl"
+          style="width: 100%; max-width: 560px"
+        >
+          <!-- Players -->
+          <div style="display: flex; align-items: center; gap: var(--space-md)">
+            <div
+              style="
+                padding: 6px 16px;
+                background: rgba(139, 92, 246, 0.12);
+                border-radius: var(--radius-full);
+                font-size: 0.85rem;
+                font-weight: 700;
+                color: var(--accent-purple);
+              "
+              id="resultPlayer1Name"
+            >
+              Player 1
+            </div>
+            <span style="font-size: 1.2rem">💫</span>
+            <div
+              style="
+                padding: 6px 16px;
+                background: rgba(59, 130, 246, 0.12);
+                border-radius: var(--radius-full);
+                font-size: 0.85rem;
+                font-weight: 700;
+                color: var(--accent-blue);
+              "
+              id="resultPlayer2Name"
+            >
+              Player 2
+            </div>
+          </div>
+
+          <!-- Score Ring -->
+          <div class="score-ring-container">
+            <svg
+              class="score-ring"
+              width="160"
+              height="160"
+              viewBox="0 0 120 120"
+              role="img"
+              aria-label="Skor kecocokan"
+            >
+              <circle class="score-ring-bg" cx="60" cy="60" r="54" />
+              <circle
+                class="score-ring-fill"
+                id="scoreRingFill"
+                cx="60"
+                cy="60"
+                r="54"
+                stroke-dasharray="339.3"
+                stroke-dashoffset="339.3"
+              />
+            </svg>
+            <div class="score-ring-text">
+              <div class="score-percent" id="scorePercent">0%</div>
+              <div class="score-label">kecocokan</div>
+            </div>
+          </div>
+
+          <!-- Archetype Card -->
+          <div class="archetype-card w-full" id="archetypeCard">
+            <span class="archetype-emoji-large" id="archetypeEmoji">🎯</span>
+            <h2 class="archetype-name" id="archetypeName">Dynamic Duo</h2>
+            <p class="archetype-short" id="archetypeShort">
+              Kompak yang penting, seru yang lainnya.
+            </p>
+            <p class="archetype-long" id="archetypeLong">
+              Deskripsi archetype akan muncul di sini.
+            </p>
+          </div>
+
+          <!-- Breakdown -->
+          <div class="w-full">
+            <div class="label-text mb-md">📊 Detail Jawaban</div>
+            <div class="breakdown-grid w-full" id="breakdownContainer">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col gap-md w-full">
+            <button class="btn btn-primary btn-lg btn-full" id="btnShareResult">
+              📲 Share Hasilnya!
+            </button>
+            <button class="btn btn-secondary btn-full" id="btnPlayAgain">
+              🔄 Main Lagi
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- /#app -->
+
+    <!-- ══════════════════════════════════════
+     SHARE MODAL
+     ══════════════════════════════════════ -->
+    <div
+      id="shareModal"
+      class="hidden"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 900;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: var(--space-lg);
+      "
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bagikan hasil"
+    >
+      <div
+        class="card"
+        style="
+          width: 100%;
+          max-width: 520px;
+          margin-bottom: var(--space-sm);
+          background: #12121f;
+          border-color: rgba(255, 255, 255, 0.12);
+        "
+      >
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+          "
+        >
+          <h3
+            style="
+              font-family: &quot;Outfit&quot;, sans-serif;
+              font-size: 1.2rem;
+              font-weight: 700;
+            "
+          >
+            Bagikan Hasilmu! 🎉
+          </h3>
+          <button
+            class="btn btn-ghost btn-sm"
+            id="btnCloseShare"
+            style="width: 36px; height: 36px; padding: 0; border-radius: 50%"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Share Card Preview -->
+        <div
+          style="
+            display: flex;
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+          "
+        >
+          <div class="share-card-preview" id="shareCardPreview">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Share options -->
+        <div class="share-grid" style="margin-bottom: var(--space-md)">
+          <button class="share-btn" id="btnShareWA">
+            <span class="share-btn-icon">💬</span>
+            <span>WhatsApp</span>
+          </button>
+          <button class="share-btn" id="btnCopyShareText">
+            <span class="share-btn-icon">📋</span>
+            <span>Salin Teks</span>
+          </button>
+          <button
+            class="share-btn"
+            id="btnCloseShare2"
+            onclick="
+              document.getElementById('shareModal').classList.add('hidden')
+            "
+          >
+            <span class="share-btn-icon">✕</span>
+            <span>Tutup</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCRIPTS ── -->
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+      // Setup screen dynamic updates
+      document.addEventListener("DOMContentLoaded", () => {
+        // Question count updates estimated time
+        document.querySelectorAll(".count-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const count = parseInt(btn.dataset.count);
+            const estTime = count === 5 ? "2–3" : count === 10 ? "3–4" : "5–6";
+            const el = document.getElementById("estTime");
+            if (el) el.textContent = estTime;
+          });
+        });
+
+        // Mode info box update
+        document.querySelectorAll(".mode-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const mode = card.dataset.mode;
+            const infoEmoji = document.getElementById("modeInfoEmoji");
+            const infoTitle = document.getElementById("modeInfoTitle");
+            if (infoEmoji && infoTitle) {
+              if (mode === "preference") {
+                infoEmoji.textContent = "🎯";
+                infoTitle.textContent = "Mode Preferensi";
+                infoTitle.style.color = "var(--accent-purple)";
+              } else {
+                infoEmoji.textContent = "🧠";
+                infoTitle.textContent = "Mode Saling Kenal";
+                infoTitle.style.color = "var(--accent-blue)";
+              }
+            }
+          });
+        });
+
+        // Share modal close on backdrop click
+        document.getElementById("shareModal").addEventListener("click", (e) => {
+          if (e.target === e.currentTarget)
+            e.currentTarget.classList.add("hidden");
+        });
+
+        // Keyboard: Enter on room code input triggers join
+        document
+          .getElementById("inputRoomCode")
+          ?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter")
+              document.getElementById("btnJoinSession")?.click();
+          });
+
+        // Keyboard: Enter on player name triggers create
+        document
+          .getElementById("inputPlayerName")
+          ?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter")
+              document.getElementById("btnCreateSession")?.click();
+          });
+
+        document
+          .getElementById("inputJoinName")
+          ?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter")
+              document.getElementById("btnJoinSession")?.click();
+          });
+      });
+    </script>
+  </body>
+</html>
